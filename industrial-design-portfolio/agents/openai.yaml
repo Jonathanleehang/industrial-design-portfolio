@@ -1,0 +1,4 @@
+interface:
+  display_name: "工业设计动态作品集"
+  short_description: "把设计说明、渲染图、GLB 模型与 HDR 环境光做成可交互的动态作品集网页"
+  default_prompt: "使用 industrial-design-portfolio，把我的设计说明、渲染图、GLB 模型和 HDR 环境光做成一个可正式展示的动态作品集网页：先确认风格与素材，再按模板生成并完成成品验收。"

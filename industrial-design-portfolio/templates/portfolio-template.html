@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="story">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工业设计作品集</title>
+<style>
+  :root, [data-theme="story"]{
+    --bg:#f5f5f7; --ink:#1d1d1f; --sub:#6e6e73; --accent:#2e7d6b;
+    --card:#ffffff; --line:#e2e2e6; --stage:#ffffff;
+  }
+  [data-theme="dark"]{
+    --bg:#111917; --ink:#eef2e9; --sub:#90a395; --accent:#c9a86a;
+    --card:#182220; --line:#27332f; --stage:#0d1512;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-size:18px;line-height:1.7;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;transition:background .4s,color .4s}
+  header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 28px;background:var(--bg);border-bottom:1px solid var(--line)}
+  header .brand{font-weight:700;letter-spacing:.06em;font-size:16px}
+  nav{display:flex;gap:22px;font-size:16px}
+  nav a{color:var(--sub);text-decoration:none}
+  nav a:hover{color:var(--accent)}
+  .hero{display:grid;grid-template-columns:1fr 1.25fr;grid-template-areas:"title stage" "meta stage";gap:28px;padding:40px 28px 8px;max-width:1440px;margin:0 auto}
+  .hero h1{grid-area:title;align-self:end}
+  .hero .meta{grid-area:meta;align-self:start}
+  #stage{grid-area:stage}
+  [data-theme="dark"] .hero{grid-template-columns:1.35fr .65fr;grid-template-areas:"title title" "stage meta"}
+  [data-theme="dark"] .hero h1{font-size:clamp(48px,6vw,84px);letter-spacing:-.02em}
+  [data-theme="dark"] .hero .meta{border-left:1px solid var(--line);padding-left:22px}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} }
+  .hero h1{font-size:clamp(40px,4.8vw,68px);line-height:1.12;font-weight:700}
+  .hero .meta{margin-top:18px;color:var(--sub);font-size:16px;line-height:1.9}
+  .hero .meta b{color:var(--accent);font-weight:600}
+  #stage{position:relative;height:540px;background:var(--stage);border-radius:14px;overflow:hidden;touch-action:pan-y}
+  #stage canvas{display:block;cursor:grab}
+  #stage canvas:active{cursor:grabbing}
+  #stageError{position:absolute;inset:auto 12px 12px 12px;background:#b3352c;color:#fff;padding:10px 14px;border-radius:8px;font-size:16px;display:none}
+  #partPanel{position:absolute;top:12px;right:12px;max-width:280px;background:var(--card);color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:none;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+  #partPanel h3{font-size:18px;margin-bottom:6px}
+  #partPanel p{font-size:16px;color:var(--sub)}
+  #partPanel button{margin-top:10px}
+  .controls{max-width:1440px;margin:14px auto 0;padding:0 28px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:16px;color:var(--sub)}
+  .controls label{display:flex;align-items:center;gap:8px}
+  .controls input[type=range]{width:120px;accent-color:var(--accent)}
+  .controls button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:16px}
+  .controls button.on{border-color:var(--accent);color:var(--accent)}
+  .controls button:focus-visible, nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #partButtons{display:flex;flex-wrap:wrap;gap:8px}
+  .hint{max-width:1440px;margin:8px auto 0;padding:0 28px;font-size:16px;color:var(--sub)}
+  main{max-width:1440px;margin:0 auto;padding:10px 28px 60px}
+  section{padding:48px 0 10px;border-bottom:1px solid var(--line)}
+  section .no{color:var(--accent);font-weight:700;letter-spacing:.14em;font-size:16px}
+  section h2{font-size:clamp(28px,3.2vw,42px);margin:8px 0 14px}
+  section p{max-width:38em;line-height:1.95;white-space:pre-wrap}
+  section .imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:20px}
+  section .imgs img{width:100%;height:auto;border-radius:10px;background:var(--card);cursor:zoom-in}
+  footer{padding:26px 28px;color:var(--sub);font-size:16px;text-align:center}
+  #lightbox{position:fixed;inset:0;background:rgba(10,10,12,.92);display:none;align-items:center;justify-content:center;z-index:50}
+  #lightbox img{max-width:94vw;max-height:92vh;border-radius:8px}
+  #lightbox button{position:absolute;top:18px;right:22px;background:none;border:none;color:#fff;font-size:30px;cursor:pointer}
+  @media (max-width:860px){ .hero,[data-theme="dark"] .hero{grid-template-columns:1fr;grid-template-areas:"title" "stage" "meta"} .hero h1,[data-theme="dark"] .hero h1{font-size:34px} #stage{height:400px} nav{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="brand">PORTFOLIO</div>
+  <nav id="topNav"></nav>
+</header>
+
+<div class="hero">
+  <h1 id="pTitle">项目名称</h1>
+  <div class="meta" id="pMeta"></div>
+  <div id="stage">
+    <div id="partPanel" role="dialog" aria-label="部件说明">
+      <h3 id="partName"></h3><p id="partDesc"></p>
+      <button id="partClose">关闭特写</button>
+    </div>
+    <div id="stageError"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="btnRotate">自动旋转</button>
+  <button id="btnExplode">展开</button>
+  <button id="btnReset">复位</button>
+  <button id="btnZoomIn">放大</button>
+  <button id="btnZoomOut">缩小</button>
+  <label>曝光 <input type="range" id="rngExposure" min="40" max="200" value="100"></label>
+  <label>环境旋转 <input type="range" id="rngEnv" min="0" max="360" value="0"></label>
+  <button id="btnTheme">切换风格</button>
+  <span id="partButtons" aria-label="部件列表"></span>
+</div>
+<p class="hint">拖动旋转 · 滚轮/双指缩放 · 点击部件查看特写 · 长按模型展开/合拢</p>
+
+<main id="sections"></main>
+<footer id="pFooter"></footer>
+<div id="lightbox" role="dialog" aria-label="图片放大"><button id="lbClose" aria-label="关闭">×</button><img alt=""></div>
+
+<script>
+/* ============ 项目配置：Agent 按用户素材填写这里 ============ */
+const PORTFOLIO = {
+  brand: "INDUSTRIAL DESIGN PORTFOLIO",
+  title: "项目名称（大标题）",
+  meta: [ ["委托 / 方向", "—"], ["年份", "—"], ["关键词", "—"] ],
+  model: "assets/model.glb",
+  hdr: "assets/env.hdr",
+  footer: "工业设计动态作品集",
+  partNotes: { /* "部件名": "特写说明（只写素材支持的内容）" */ },
+  sections: [
+    // { no:"01", group:"项目研究", title:"项目背景", text:"正文（素材原文提炼）", images:["assets/xxx.jpg"] }
+  ]
+};
+/* ============================================================ */
+
+document.getElementById('brand').textContent = PORTFOLIO.brand;
+document.getElementById('pTitle').textContent = PORTFOLIO.title;
+document.getElementById('pMeta').innerHTML =
+  PORTFOLIO.meta.map(([k,v])=>`<div><b>${k}</b>　${v}</div>`).join('');
+document.getElementById('pFooter').textContent = PORTFOLIO.footer;
+const groups = [...new Set(PORTFOLIO.sections.map(s=>s.group))];
+document.getElementById('topNav').innerHTML = groups.map(g=>{
+  const first = PORTFOLIO.sections.find(s=>s.group===g);
+  return `<a href="#s${parseInt(first.no)}">${g}</a>`;
+}).join('');
+document.getElementById('sections').innerHTML = PORTFOLIO.sections.map(s=>`
+  <section id="s${parseInt(s.no)}">
+    <div class="no">${s.no} · ${s.group}</div>
+    <h2>${s.title}</h2>
+    <p>${s.text||""}</p>
+    ${s.images&&s.images.length?`<div class="imgs">${s.images.map(i=>{
+      const im = typeof i === 'string' ? {src:i} : i;
+      const ratio = im.width && im.height ? ` style="aspect-ratio:${im.width}/${im.height}"` : '';
+      const dims = im.width && im.height ? ` width="${im.width}" height="${im.height}"` : '';
+      return `<img src="${im.src}" alt="${im.alt||''}" loading="lazy"${dims}${ratio}>`;
+    }).join('')}</div>`:""}
+  </section>`).join('');
+
+/* 灯箱：点击放大，Esc/按钮关闭，焦点返回 */
+const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img');
+let lbReturnFocus = null;
+document.querySelectorAll('section .imgs img').forEach(img=>{
+  img.tabIndex = 0;
+  const open = ()=>{ lbReturnFocus = img; lbImg.src = img.src; lb.style.display='flex';
+    document.getElementById('lbClose').focus(); };
+  img.addEventListener('click', open);
+  img.addEventListener('keydown', e=>{ if(e.key==='Enter') open(); });
+});
+function closeLb(){ lb.style.display='none'; if(lbReturnFocus) lbReturnFocus.focus(); }
+document.getElementById('lbClose').onclick = closeLb;
+lb.addEventListener('click', e=>{ if(e.target===lb) closeLb(); });
+addEventListener('keydown', e=>{ if(e.key==='Escape' && lb.style.display==='flex') closeLb(); });
+
+/* 首屏/章节进入动效；减少动态偏好下由 CSS 直接呈现 */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const io = new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.12});
+  document.querySelectorAll('.hero, section').forEach(el=>{ el.classList.add('reveal'); io.observe(el); });
+}
+
+/* 风格切换：01 产品叙事 <-> 04 暗场展厅（构图差异见 references/styles.md） */
+const themes = ["story","dark"];
+document.getElementById('btnTheme').onclick = ()=>{
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', themes[(themes.indexOf(cur)+1)%themes.length]);
+};
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const stage = document.getElementById('stage');
+const errBox = document.getElementById('stageError');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enableZoom = true; controls.zoomSpeed = 0.9;   /* 舞台内滚轮/双指缩放，舞台外仍滚动页面 */
+controls.enablePan = false;
+controls.autoRotate = false; /* 默认不持续自动旋转，用户可手动开启 */
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+function useFallbackEnv(){ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; }
+if (PORTFOLIO.hdr) {
+  new RGBELoader().load(PORTFOLIO.hdr,
+    tex => { tex.mapping = THREE.EquirectangularReflectionMapping; scene.environment = tex;
+      scene.background = tex; scene.backgroundBlurriness = 0.55; scene.backgroundIntensity = 0.9; },
+    undefined, useFallbackEnv);
+} else useFallbackEnv();
+
+let parts = [], spread = 1, wrap = null, homePos = null;
+let explodeT = 0, explodeTarget = 0;   /* 目标模式，不以动画中间值猜意图 */
+const btnExplode = document.getElementById('btnExplode');
+new GLTFLoader().load(PORTFOLIO.model, gltf => {
+  const model = gltf.scene;
+  const box = new THREE.Box3().setFromObject(model);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  spread = size.length() * 0.32;
+  model.position.sub(center);
+  wrap = new THREE.Group(); wrap.add(model); scene.add(wrap);
+  const top = model.children.length > 1 ? model.children : [model];
+  /* 分层爆炸：沿包围盒最短轴（产品厚度方向）按层分离，径向只给少量扩散；
+     若部件几乎同层，则自动提高径向扩散，避免展开后仍重叠。 */
+  const dims = [size.x, size.y, size.z];
+  const axisIdx = dims.indexOf(Math.min(...dims));
+  const axis = new THREE.Vector3(axisIdx===0?1:0, axisIdx===1?1:0, axisIdx===2?1:0);
+  const centers = top.map(o => new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()));
+  const projs = centers.map(c => c.dot(axis));
+  const projRange = Math.max(...projs) - Math.min(...projs);
+  const layered = projRange > size.length() * 0.12;
+  parts = top.map((o, i) => {
+    const c = centers[i], proj = projs[i];
+    const radial = c.clone().addScaledVector(axis, -proj);
+    const offset = axis.clone().multiplyScalar(proj * (layered ? 2.2 : 0.6))
+      .addScaledVector(radial.lengthSq() ? radial.normalize() : radial, spread * (layered ? 0.35 : 0.9));
+    return { o, orig: o.position.clone(), dir: offset.divideScalar(spread),
+             name: o.name || '部件' };
+  });
+  const radius = size.length() / 2;
+  const vFov = THREE.MathUtils.degToRad(camera.fov / 2);
+  const hFov = Math.atan(Math.tan(vFov) * Math.max(stage.clientWidth / stage.clientHeight, .6));
+  const dist = radius / Math.sin(Math.min(vFov, hFov)) * 1.04;
+  camera.position.copy(new THREE.Vector3(.62,.38,.82).normalize().multiplyScalar(dist));
+  homePos = camera.position.clone();
+  controls.minDistance = dist * 0.35;
+  controls.maxDistance = dist * 3.5;
+  controls.target.set(0,0,0);
+  /* 可键盘访问的部件按钮 */
+  const holder = document.getElementById('partButtons');
+  if (parts.length < 2) {
+    btnExplode.disabled = true;
+    btnExplode.textContent = '展开（需保留部件层级）';
+  }
+  parts.forEach((p,i)=>{
+    const b = document.createElement('button');
+    b.textContent = p.name;
+    b.onclick = ()=> openPart(i);
+    holder.appendChild(b);
+  });
+}, undefined, e => {
+  errBox.style.display = 'block';
+  errBox.textContent = location.protocol === 'file:'
+    ? '模型加载失败：直接双击打开时浏览器会拦截本地模型文件。请在文件夹里运行 python3 -m http.server 8000，再打开 http://localhost:8000/ 查看。'
+    : '模型加载失败：请确认 assets/model.glb 存在且完整（>50MB 建议减面后重新导出）。';
+  console.error(e);
+});
+
+/* 部件特写面板 */
+const panel = document.getElementById('partPanel');
+let focusTarget = null, selectedPart = -1;
+function openPart(i){
+  const p = parts[i]; if(!p) return;
+  selectedPart = i;
+  document.getElementById('partName').textContent = p.name;
+  document.getElementById('partDesc').textContent =
+    (PORTFOLIO.partNotes && PORTFOLIO.partNotes[p.name]) || '';
+  panel.style.display = 'block';
+  focusTarget = new THREE.Box3().setFromObject(p.o).getCenter(new THREE.Vector3());
+}
+function closePart(){ panel.style.display='none'; selectedPart = -1; focusTarget = new THREE.Vector3(0,0,0); }
+document.getElementById('partClose').onclick = closePart;
+
+/* 指针契约：点击(pointerup判定) / 拖动(>9px) / 长按680ms爆炸 / 多指取消 */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downAt = 0, downX = 0, downY = 0, dragging = false, longTimer = null, longFired = false, pointers = 0;
+const el = renderer.domElement;
+function cancelLong(){ if(longTimer){ clearTimeout(longTimer); longTimer = null; } }
+function pickPart(e){
+  if (!parts.length) return -1;
+  const rect = el.getBoundingClientRect();
+  ndc.set(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(parts.map(p=>p.o), true)[0];
+  if (!hit) return -1;
+  let node = hit.object;
+  while (node && !parts.some(p=>p.o===node)) node = node.parent;
+  return parts.findIndex(p=>p.o===node);
+}
+el.addEventListener('pointerdown', e=>{
+  pointers++;
+  if (pointers > 1){ cancelLong(); return; }
+  downAt = performance.now(); downX = e.clientX; downY = e.clientY;
+  dragging = false; longFired = false;
+  if (pickPart(e) >= 0)
+    longTimer = setTimeout(()=>{ longFired = true; toggleExplode(); }, 680);
+});
+el.addEventListener('pointermove', e=>{
+  if (Math.hypot(e.clientX-downX, e.clientY-downY) > 9){ dragging = true; cancelLong(); }
+});
+el.addEventListener('pointercancel', ()=>{ pointers = Math.max(0, pointers-1); cancelLong(); });
+el.addEventListener('pointerup', e=>{
+  pointers = Math.max(0, pointers-1);
+  cancelLong();
+  if (dragging || longFired) return;   /* 长按后不触发点击 */
+  const i = pickPart(e);
+  if (i >= 0) openPart(i);
+});
+el.addEventListener('pointerleave', cancelLong);
+addEventListener('blur', cancelLong);
+
+/* 爆炸开关与复位：位置始终由 orig + dir*t 计算，不累积位移 */
+function toggleExplode(){
+  if (parts.length < 2) return;
+  explodeTarget = explodeTarget === 1 ? 0 : 1;
+  btnExplode.textContent = explodeTarget === 1 ? '合拢' : '展开';
+  btnExplode.classList.toggle('on', explodeTarget === 1);
+}
+btnExplode.onclick = toggleExplode;
+document.getElementById('btnReset').onclick = ()=>{
+  explodeTarget = 0; btnExplode.textContent = '展开'; btnExplode.classList.remove('on');
+  closePart();
+  if (homePos) camera.position.copy(homePos);
+  if (wrap) wrap.rotation.y = 0;
+  document.getElementById('rngEnv').value = 0;
+};
+const btnRotate = document.getElementById('btnRotate');
+function syncRotate(){ btnRotate.textContent = '自动旋转：' + (controls.autoRotate ? '开' : '关');
+  btnRotate.classList.toggle('on', controls.autoRotate); }
+btnRotate.onclick = ()=>{ controls.autoRotate = !controls.autoRotate; syncRotate(); };
+syncRotate();
+/* 放大/缩小按钮：沿相机方向 dolly，并受 min/maxDistance 约束 */
+function dolly(f){
+  const v = camera.position.clone().sub(controls.target);
+  const len = THREE.MathUtils.clamp(v.length()*f, controls.minDistance || 0.1, controls.maxDistance || 1e4);
+  camera.position.copy(controls.target).add(v.setLength(len));
+}
+document.getElementById('btnZoomIn').onclick = ()=>dolly(0.75);
+document.getElementById('btnZoomOut').onclick = ()=>dolly(1.33);
+document.getElementById('rngExposure').oninput = e => renderer.toneMappingExposure = e.target.value / 100;
+document.getElementById('rngEnv').oninput = e => {
+  const a = THREE.MathUtils.degToRad(e.target.value);
+  if ('environmentRotation' in scene) scene.environmentRotation.y = a;
+  else if (wrap) wrap.rotation.y = a;  /* r160 无 environmentRotation，旋转模型组等效 */
+};
+
+/* 离屏/后台暂停渲染 */
+let visible = true, onScreen = true;
+new IntersectionObserver(en=>{ onScreen = en[0].isIntersecting; }).observe(stage);
+document.addEventListener('visibilitychange', ()=>{ visible = !document.hidden; });
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage); resize();
+
+renderer.setAnimationLoop(()=>{
+  if (!visible || !onScreen) return;
+  if (explodeT !== explodeTarget){
+    const step = reducedMotion ? 1 : 0.035;
+    explodeT += Math.sign(explodeTarget - explodeT) * Math.min(step, Math.abs(explodeTarget - explodeT));
+    parts.forEach(p => p.o.position.copy(p.orig).addScaledVector(p.dir, explodeT * spread));
+  }
+  if (selectedPart >= 0 && parts[selectedPart])
+    focusTarget = new THREE.Box3().setFromObject(parts[selectedPart].o).getCenter(new THREE.Vector3());
+  if (focusTarget) controls.target.lerp(focusTarget, reducedMotion ? 1 : 0.08);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
